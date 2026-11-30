@@ -5,13 +5,13 @@
 
 ## Contexte et objectif
 
-Clarifier le positionnement du template (fork seul, plus de dépendance git), alléger `Cargo.toml` / README, puis simplifier la page de chat (`web/`) jusqu’à un CSS/JS minimal aligné sur l’API Rust.
+Clarifier le positionnement du template (fork seul), alléger `Cargo.toml` / README, puis simplifier la page de chat (`web/`) jusqu’à un CSS/JS minimal aligné sur l’API Rust.
 
 ## Changements effectués
 
 ### README : fork seul, textes et API alignés
 
-- **Pourquoi** : le mode « dépendance git » n’est plus une cible ; le README doit coller au code (features, modules, jeton vs clé API, rôle des outils MCP).
+- **Pourquoi** : le README doit coller au code (features, modules, jeton vs clé API, rôle des outils MCP).
 - **Lien avec le reste** : `examples/readme.rs` reste le miroir compilé des extraits ; `memoire/` a été resynchronisé sur l’API web réelle (`POST /api/chat` privé, composition `assets` / `chat_router` / `confine` / `serve`).
 - **Fichiers** :
   - `README.md`
@@ -39,7 +39,7 @@ Clarifier le positionnement du template (fork seul, plus de dépendance git), al
 ### UI web : page chat minimale
 
 - **Pourquoi** : HTML/CSS/JS trop chargés pour un outil local mono-utilisateur ; retirer ARIA/roles, simplifier erreurs/`fetch`, style léger sans surcharge, pas de gestion bfcache/reload.
-- **Lien avec le reste** : contrat `POST ./api/chat` inchangé ; assets toujours via `ui::ASSETS` / `include_str!` (rebuild Cargo pour le serveur Rust ; `python -m http.server` sert les fichiers à chaud).
+- **Lien avec le reste** : contrat `POST ./api/chat` inchangé ; assets toujours via `ui::ASSETS` / `include_str!`.
 - **Fichiers** :
   - `web/index.html`
   - `web/app.css`
