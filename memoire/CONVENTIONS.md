@@ -3,7 +3,7 @@
 ## Esprit : base de fork
 
 - Rester générique : aucune logique, nom de ressource ou API d'une application cible dans `src/` ou `web/`. Tout besoin applicatif passe par un point d'extension existant (outils MCP, `web::Responder`) ; en créer un seulement si aucun ne convient.
-- Peu d'hypothèses : ne pas réintroduire de notion d'appelant, de session, de login ou de fournisseur de modèle dans le socle sans demande explicite. Une limite se documente dans la section « Limites » du README plutôt que de se corriger par un nouveau concept.
+- Peu d'hypothèses : ne pas réintroduire de notion d'appelant, de session, de login ou de fournisseur de modèle dans le socle sans demande explicite. Une limite se documente dans le README plutôt que de se corriger par un nouveau concept.
 - MCP d'abord : le cœur (`Toolbox`, `mcp`, `server`) ne dépend ni de `web`/`ui` ni d'un modèle. Le web est une interface facultative ; l'agent passe par `web::Responder`, jamais par un nom de fournisseur dans `src/`.
 - API publique petite et documentée (fork d'abord, presque comme une lib) : tout élément `pub` a une doc ; ce qui sert seulement au crate est `pub(crate)`. Pas de promesse de stabilité.
 - Une brique = une feature Cargo, sans dépendance cachée vers une autre brique. Ajouter une dépendance ou une feature se justifie par un besoin de fork, pas par commodité. `default = []`.
