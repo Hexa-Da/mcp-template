@@ -1,43 +1,45 @@
-:root {
-  color-scheme: light dark;
-  font: 100%/1.5 system-ui, sans-serif;
-}
+:root { color-scheme: light dark; }
 * { box-sizing: border-box; }
-body { margin: 0; }
+body { margin: 0; font: 1rem/1.5 system-ui, sans-serif; }
 main {
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto auto;
   gap: .75rem;
-  max-width: 52rem;
-  height: 100dvh;
+  height: 95dvh;
+  max-width: 50rem;
   margin: auto;
-  padding: clamp(.8rem, 2.5vw, 1.5rem);
+  padding: 1rem;
 }
-p { margin: 0; }
-#messages { overflow-y: auto; }
-.turn { padding: .65rem .85rem; border-inline-start: .2rem solid #8aa; background: color-mix(in srgb, currentColor 6%, transparent); overflow-wrap: anywhere; }
-.turn + .turn { margin-top: .5rem; }
-.turn.user { border-color: #27a; }
+#conversation { overflow-y: auto; }
+.turn {
+  margin-top: .5rem;
+  padding: .5rem .75rem;
+  border-radius: .35rem;
+  background: #8881;
+}
+.turn.user { background: #27a2; }
 .turn.user > div { white-space: pre-wrap; }
-#status { min-height: 1.5em; font-size: .94rem; opacity: .8; }
-#status[data-error="true"] { padding: .4rem .8rem; border-inline-start: .25rem solid #b33; opacity: 1; }
-fieldset { display: grid; gap: .55rem; min-width: 0; margin: 0; padding: 0; border: 0; }
-button, textarea { font: inherit; }
-button { justify-self: start; min-height: 2.75rem; padding: .55rem 1rem; font-weight: 600; }
-textarea { width: 100%; padding: .65rem; resize: vertical; }
-button:disabled { opacity: .65; }
-.markdown { overflow-x: auto; }
-.markdown > * { margin: 0; }
-.markdown > * + * { margin-top: .6rem; }
-.markdown :is(h1, h2) { font-size: 1.25rem; }
-.markdown :is(h3, h4, h5, h6) { font-size: 1.08rem; }
-.markdown :is(ul, ol) { padding-inline-start: 1.6rem; }
-.markdown blockquote { margin-inline: 0; padding-inline-start: .8rem; border-inline-start: .2rem solid #8aa; opacity: .85; }
-.markdown code, .markdown pre { background: color-mix(in srgb, currentColor 12%, transparent); border-radius: .25rem; }
-.markdown code { padding: .05em .25em; }
-.markdown pre { padding: .65rem .8rem; overflow-x: auto; }
-.markdown pre code { padding: 0; }
-.markdown table { border-collapse: collapse; }
-.markdown :is(th, td) { padding: .3rem .55rem; border: 1px solid #8aa; text-align: left; vertical-align: top; }
+#status { min-height: 1.5em; font-size: .9rem; opacity: .7; }
+#status[data-error="true"] { color: #b00; opacity: 1; }
+fieldset {
+  display: grid;
+  gap: .5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+button, textarea {
+  font: inherit;
+  padding: .5rem .75rem;
+  border: 1px solid #8888;
+  border-radius: .35rem;
+}
+button { justify-self: start; cursor: pointer; }
+button:disabled { opacity: .6; }
+textarea { width: 100%; resize: vertical; }
+.markdown > * + * { margin-top: .5rem; }
+.markdown :is(code, pre) { background: #8882; border-radius: .25rem; }
+.markdown pre { padding: .5rem; overflow-x: auto; }
 .markdown .align-center { text-align: center; }
 .markdown .align-right { text-align: right; }
