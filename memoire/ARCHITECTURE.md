@@ -17,7 +17,7 @@ Chaque module est derrière une feature Cargo (voir `Cargo.toml` et `src/lib.rs`
 | `lib.rs`        | (base)   | `Toolbox` (découverte/sélection d'outils MCP, `call`, `call_text`, `names`, `tools`), `TextReply` (texte seul vers le modèle) |
 | `mcp.rs`        | `mcp`    | Client MCP vers une URL loopback avec bearer ; la validation d'adresse (`loopback_url`) est interne au crate |
 | `mcp_server.rs` | `server` | Serveur MCP ; `bind` impose le loopback ; un seul jeton (`new_token`, comparaison à temps constant) ; jeton vide = personne n'entre |
-| `ui.rs`         | `ui`     | `ASSETS` : fichiers de `web/` embarqués (`include_str!`) + `CONTENT_SECURITY_POLICY` |
+| `ui.rs`         | `ui`     | `ASSETS` : fichiers de `web/` embarqués (`include_str!`, rebuild pour voir un edit) + `CONTENT_SECURITY_POLICY` |
 | `web.rs`        | `web`    | Compose `assets` + `chat_router` + `confine` + `serve` ; trait `Responder` ; gardes Host/Origin, CSP, limites |
 
 Hors de `src/` : `tests/mcp_bout_en_bout.rs` (feature `server`) fait passer un appel par le vrai serveur, le vrai client et la `Toolbox` ; `examples/readme.rs` (features `web`, `server`) reprend les extraits du README, compilé par `cargo test`, jamais lancé. Leurs dépendances (`reqwest`, `schemars`, `rmcp` avec macros) sont des dev-dependencies.

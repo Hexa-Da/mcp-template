@@ -2,6 +2,7 @@
 
 ## Esprit : base de fork
 
+- Usage prévu : **fork du dépôt** pour y ajouter outils et agent. Pas de mode « dépendance git » documenté ni à réintroduire sans demande explicite. (← [session](session/2026-11-30_1820_readme-cargo-ui.md))
 - Rester générique : aucune logique, nom de ressource ou API d'une application cible dans `src/` ou `web/`. Tout besoin applicatif passe par un point d'extension existant (outils MCP, `web::Responder`) ; en créer un seulement si aucun ne convient.
 - Peu d'hypothèses : ne pas réintroduire de notion d'appelant, de session, de login ou de fournisseur de modèle dans le socle sans demande explicite. Une limite se documente dans le README plutôt que de se corriger par un nouveau concept.
 - MCP d'abord : le cœur (`Toolbox`, `mcp`, `server`) ne dépend ni de `web`/`ui` ni d'un modèle. Le web est une interface facultative ; l'agent passe par `web::Responder`, jamais par un nom de fournisseur dans `src/`.
@@ -20,9 +21,11 @@
 ## Frontend (`web/`)
 
 - HTML, CSS, JS modules ES purs : pas de framework, pas d'étape de build, pas de Node. Dépendances tierces uniquement vendored dans `web/vendor/` avec leur licence.
+- Page chat volontairement minimale (outil local mono-utilisateur) : pas d'`role` / `aria-*` / gestion bfcache à réintroduire sans demande. (← [session](session/2026-11-30_1820_readme-cargo-ui.md))
 - Aucun code ou style en ligne (`style=`, `onclick`, `<script>` inline) : imposé par la CSP et par un test.
 - Contenu du modèle injecté via `markdown.render` uniquement ; contenu utilisateur via `textContent`.
 - Chemins relatifs (`./api/chat`) pour que la page marche sous n'importe quel préfixe.
+- Assets embarqués dans le binaire (`ui::ASSETS` / `include_str!`) : après edit de `web/`, rebuild Cargo pour le serveur Rust ; un serveur de fichiers statiques (`python -m http.server` dans `web/`) sert à chaud mais ne gère pas `POST /api/chat`. (← [session](session/2026-11-30_1820_readme-cargo-ui.md))
 
 ## Langue
 
