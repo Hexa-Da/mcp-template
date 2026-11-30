@@ -171,13 +171,13 @@ impl Responder for MonAgent {
 
 Chaque brique est une feature Cargo : une application ne compile que ce qu’elle utilise. Aucune ne connaît l’API de l’application.
 
-| Feature  | Contenu                                                                       |
-| -------- | ----------------------------------------------------------------------------- |
-| (base)   | `Toolbox` : sélection d’outils MCP et `call_text`                             |
-| `mcp`    | `mcp::McpConnection` : client MCP vers une URL de loopback, avec jeton bearer |
-| `server` | `mcp_server` : serveur MCP, accessible aux porteurs du jeton                  |
-| `ui`     | `ui::ASSETS` : la page de chat (HTML, CSS, JS)                                |
-| `web`    | `web` (avec `ui`) : serveur du chat et trait `Responder`                      |
+| Feature  | Module          | Contenu                                                                        |
+| -------- | --------------- | ------------------------------------------------------------------------------ |
+| (base)   | `lib.rs`        | `Toolbox` : sélection des outils MCP + `call_text` (texte seul vers le modèle) |
+| `mcp`    | `mcp.rs`        | `mcp::McpConnection` : client MCP vers une URL de loopback + bearer            |
+| `server` | `mcp_server.rs` | serveur MCP, accessible via jeton                                              |
+| `ui`     | `ui.rs`         | la page de chat (HTML, CSS, JS)                                                |
+| `web`    | `web.rs`        | serveur du chat et trait `Responder`                                           |
 
 ## Vérifier
 
