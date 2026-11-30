@@ -7,7 +7,6 @@
 
 use std::sync::Arc;
 
-use async_trait::async_trait;
 use mcp_template::{
     Toolbox,
     mcp::McpConnection,
@@ -68,7 +67,6 @@ impl ServerHandler for MesOutils {}
 
 struct Echo; // à remplacer par l'agent
 
-#[async_trait]
 impl Responder for Echo {
     async fn reply(&self, prompt: &str) -> anyhow::Result<String> {
         Ok(format!("Vous avez dit : {prompt}"))
@@ -95,7 +93,6 @@ struct MonAgent {
     historique: tokio::sync::Mutex<Vec<serde_json::Value>>, // la conversation
 }
 
-#[async_trait]
 impl Responder for MonAgent {
     async fn reply(&self, prompt: &str) -> anyhow::Result<String> {
         let mut historique = self.historique.lock().await;

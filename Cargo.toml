@@ -2,11 +2,8 @@
 name = "mcp-template"
 version = "0.1.0"
 edition = "2024"
-description = "Template MCP d'abord : un serveur et un client MCP devant l'API de n'importe quelle application, avec une interface web facultative pour les utiliser"
+description = "Template MCP : un serveur et un client MCP devant l'API de n'importe quelle application, avec une interface web facultative"
 publish = false
-
-[workspace]
-resolver = "3"
 
 [features]
 default = []
@@ -21,13 +18,12 @@ server = ["dep:axum", "dep:tokio", "dep:uuid", "mcp", "rmcp/server", "rmcp/trans
 # Page de chat statique (HTML, CSS, JS), à servir avec n'importe quel serveur HTTP.
 ui = []
 # Serveur web loopback pour cette page : endpoint de chat, contrôle Host/Origin, CSP.
-web = ["ui", "dep:axum", "dep:async-trait", "dep:serde", "dep:tokio"]
+web = ["ui", "dep:axum", "dep:serde", "dep:tokio"]
 
 [dependencies]
 anyhow = "1"
-async-trait = { version = "0.1", optional = true }
 axum = { version = "0.8", optional = true }
-# rmcp utilise reqwest 0.13 ; la connexion MCP interne ignore les proxys et les redirections.
+# on aligne reqwest sur la même version que le transport HTTP de rmcp.
 reqwest = { version = "0.13", default-features = false, optional = true }
 rmcp = { version = "3.11", default-features = false, features = ["client"] }
 serde = { version = "1", features = ["derive"], optional = true }
@@ -35,13 +31,11 @@ serde_json = "1"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "sync", "time"], optional = true }
 uuid = { version = "1", features = ["v4"], optional = true }
 
-# Pour les tests, le test de bout en bout et l'exemple du README (qui déclare des outils `rmcp`).
+# Exemple README + tests : macros `rmcp`, schémas d'outils, `ServiceExt` pour les tests HTTP.
 [dev-dependencies]
-reqwest = "0.13"
 rmcp = { version = "3.11", default-features = false, features = ["client", "server", "macros"] }
 schemars = "1"
 serde = { version = "1", features = ["derive"] }
-tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 tower = { version = "0.5", features = ["util"] }
 
 # L'exemple reprend les extraits du README : il est compilé par `cargo test`, jamais lancé.

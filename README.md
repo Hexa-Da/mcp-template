@@ -111,11 +111,9 @@ Exemple minimal, avec un `Responder` provisoire qui se contente de répéter :
 ```rust
 use std::sync::Arc;
 use mcp_template::web::{self, Responder};
-use async_trait::async_trait;
 
 struct Echo; // à remplacer par l'agent
 
-#[async_trait]
 impl Responder for Echo {
     async fn reply(&self, prompt: &str) -> anyhow::Result<String> {
         Ok(format!("Vous avez dit : {prompt}"))
@@ -142,7 +140,6 @@ Schéma (`appeler_le_modele` et `Reponse` sont à écrire pour votre modèle) :
 
 ```rust
 use mcp_template::{Toolbox, mcp::McpConnection, web::Responder};
-use async_trait::async_trait;
 
 struct MonAgent {
     _connection: McpConnection, // garde la connexion ouverte
@@ -150,7 +147,6 @@ struct MonAgent {
     historique: tokio::sync::Mutex<Vec<serde_json::Value>>, // la conversation
 }
 
-#[async_trait]
 impl Responder for MonAgent {
     async fn reply(&self, prompt: &str) -> anyhow::Result<String> {
         let mut historique = self.historique.lock().await;

@@ -11,7 +11,7 @@
 
 ## Rust
 
-- Édition 2024 ; `anyhow::Result` pour les erreurs applicatives ; pas de `unwrap` hors tests et exemples (un `expect` d'invariant local est toléré).
+- Édition 2024 ; `anyhow::Result` pour les erreurs applicatives ; pas de `unwrap` hors tests et exemples (un `expect` d'invariant local est toléré). Traits async en RPITIT natif (`fn … -> impl Future + Send`), pas de crate `async-trait`.
 - Code gaté par `#[cfg(feature = "...")]` au niveau du module (déclaration dans `lib.rs`) ; les cibles `tests/` et `examples/` déclarent leurs features dans `Cargo.toml` (`required-features`).
 - Doc de module `//!` en tête de fichier décrivant le contrat ; commentaires expliquant le pourquoi.
 - Tests unitaires dans le fichier (`#[cfg(test)] mod tests`), sans réseau externe : faux `Responder`, serveurs dans le même processus ou sur loopback. Le chemin complet (serveur, client, `Toolbox`) a son test dans `tests/mcp_bout_en_bout.rs`. Nouvelle logique non triviale = un test.

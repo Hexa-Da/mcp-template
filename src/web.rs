@@ -7,10 +7,9 @@
 //! parle à la même conversation. Placez votre propre authentification devant pour tout autre
 //! usage.
 
-use std::{net::Ipv4Addr, sync::Arc, time::Duration};
+use std::{future::Future, net::Ipv4Addr, sync::Arc, time::Duration};
 
 use anyhow::Context;
-use async_trait::async_trait;
 use axum::{
     Json, Router,
     extract::{DefaultBodyLimit, Request, State},
@@ -37,14 +36,16 @@ const TURN_TIMED_OUT: &str = "Le délai de réponse est dépassé";
 
 /// Ce dont l'endpoint de chat a besoin du côté du modèle. À implémenter pour mettre n'importe
 /// quel modèle ou agent derrière la page : ce crate n'appelle jamais de modèle lui-même.
-#[async_trait]
 pub trait Responder: Send + Sync + 'static {
     /// Répond à un message de l'utilisateur en Markdown. La valeur garde elle-même la
     /// conversation (derrière une mutabilité intérieure), puisque la page n'en a qu'une.
     /// L'endpoint de chat exécute un seul tour à la fois. Une erreur, ou le délai du tour,
     /// montre une erreur à l'utilisateur et rien d'autre : écarter une conversation cassée est
     /// l'affaire de l'implémentation.
-    async fn reply(&self, prompt: &str) -> anyhow::Result<String>;
+    fn reply(
+        &self,
+        prompt: &str,
+    ) -> impl Future<Output = anyhow::Result<String>> + Send;
 }
 
 /// Une réponse d'erreur : un statut non 2xx et `{"error": "..."}`, la forme qu'attend la page.
@@ -187,7 +188,6 @@ mod tests {
         fail: bool,
     }
 
-    #[async_trait]
     impl Responder for Echo {
         async fn reply(&self, prompt: &str) -> anyhow::Result<String> {
             if self.fail {
@@ -203,7 +203,6 @@ mod tests {
         release: Notify,
     }
 
-    #[async_trait]
     impl Responder for Slow {
         async fn reply(&self, _: &str) -> anyhow::Result<String> {
             self.started.notify_one();
