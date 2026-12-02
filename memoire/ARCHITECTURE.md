@@ -8,6 +8,19 @@ Le crate `mcp-template` ne contient aucune connaissance d'une API métier. Tout 
 | -------------------------------------------------------------------- | -------------------------------------- |
 | Toolbox, client et serveur MCP (un jeton), serveur web, page de chat | Outils MCP (`rmcp`) et clé de l'API, agent (`web::Responder`) |
 
+## Quand le serveur MCP se justifie (fork / produit)
+
+Indépendance LLM + contrôle des outils = une **frontière d’outils** (`Toolbox` / trait `list_tools`+`call_tool`), pas automatiquement un bus HTTP MCP. (← [session](session/2026-12-02_2344_agent-edithor-mcp-pertinence.md))
+
+- **Same-process** (agent + client MCP + serveur MCP dans un seul binaire, serveur non exposé) : MCP n’apporte guère plus qu’un trait local ; le gain réel est héritage du template + option future.
+- **Justification d’architecture du serveur MCP** : intention réelle d’**exposer** les tools à un autre client (IDE, autre agent) ou de **séparer** process tools / process agent.
+- **Intégration dans une appli hôte (fat JAR, etc.)** : livrer un **artefact natif** (zip versionné), spawn/proxy par l’hôte ; ne pas fusionner le runtime LLM dans le classpath Java. Détail produit : [`AGENT_EDITHOR.md`](../AGENT_EDITHOR.md).
+- **Si exposition un jour** : séparer les *rôles* (serveur MCP+tools vs chat+adaptateur LLM en *client* vs hôte) ; un workspace à deux binaires suffit souvent — pas trois repos Git par défaut. Le coût du split runtime est auth/JWT cross-process et orchestration hôte, pas la réécriture des tools.
+
+## Produit dérivé de référence
+
+`agent-edithor` est le premier produit issu de ce template (dépôt autonome, plus de dépendance Cargo vers ce crate). Voir [`AGENT_EDITHOR.md`](../AGENT_EDITHOR.md). (← [session](session/2026-12-02_2344_agent-edithor-mcp-pertinence.md))
+
 ## Modules et features
 
 Chaque module est derrière une feature Cargo (voir `Cargo.toml` et `src/lib.rs`) ; `default = []`. Dépendances entre features : `server` = `mcp` + `rmcp/server` ; `web` = `ui`.
