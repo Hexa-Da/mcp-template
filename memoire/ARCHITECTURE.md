@@ -15,7 +15,8 @@ Indépendance LLM + contrôle des outils = une **frontière d’outils** (`Toolb
 - **Same-process** (agent + client MCP + serveur MCP dans un seul binaire, serveur non exposé) : MCP n’apporte guère plus qu’un trait local ; le gain réel est héritage du template + option future.
 - **Justification d’architecture du serveur MCP** : intention réelle d’**exposer** les tools à un autre client (IDE, autre agent) ou de **séparer** process tools / process agent.
 - **Intégration dans une appli hôte (fat JAR, etc.)** : livrer un **artefact natif** (zip versionné), spawn/proxy par l’hôte ; ne pas fusionner le runtime LLM dans le classpath Java. Détail produit : [`AGENT_EDITHOR.md`](../AGENT_EDITHOR.md).
-- **Si exposition un jour** : séparer les *rôles* (serveur MCP+tools vs chat+adaptateur LLM en *client* vs hôte) ; un workspace à deux binaires suffit souvent — pas trois repos Git par défaut. Le coût du split runtime est auth/JWT cross-process et orchestration hôte, pas la réécriture des tools.
+- **Exposer n’impose pas de séparer** : pour un client MCP de la même machine, le monolithe suffit — port fixe en loopback, et ouverture de session par une route HTTP hors de la route MCP protégée (un tool ne peut pas précéder l’authentification). Ce qui dépend de l’IHM (formulaire, téléchargement) ne suit pas tout seul : chaque écriture demande son tool, tenu hors de la liste d’outils du chat.
+- **Si les process doivent être distincts** : séparer les *rôles* (serveur MCP+tools vs chat+adaptateur LLM en *client* vs hôte) ; un workspace à deux binaires suffit souvent — pas trois repos Git par défaut. Le coût du split runtime est auth/JWT cross-process et orchestration hôte, pas la réécriture des tools.
 
 ## Produit dérivé de référence
 
