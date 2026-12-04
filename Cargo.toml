@@ -2,23 +2,16 @@
 name = "mcp-template"
 version = "0.1.0"
 edition = "2024"
-description = "Template MCP : un serveur et un client MCP devant l'API de n'importe quelle application, avec une interface web facultative"
+description = "Template MCP : un serveur et un client MCP devant l'API de n'importe quelle application"
 publish = false
 
 [features]
 default = []
 
-# --- MCP (le cœur du crate) ---
 # Connexion cliente MCP sur loopback (HTTP, bearer).
 mcp = ["dep:reqwest", "rmcp/transport-streamable-http-client-reqwest"]
 # Squelette de serveur MCP sur loopback, avec authentification par bearer.
 server = ["dep:axum", "dep:tokio", "dep:uuid", "mcp", "rmcp/server", "rmcp/transport-streamable-http-server"]
-
-# --- Interface web pour utiliser les outils MCP (facultative) ---
-# Page de chat statique (HTML, CSS, JS), à servir avec n'importe quel serveur HTTP.
-ui = []
-# Serveur web loopback pour cette page : endpoint de chat, contrôle Host/Origin, CSP.
-web = ["ui", "dep:axum", "dep:serde", "dep:tokio"]
 
 [dependencies]
 anyhow = "1"
@@ -26,7 +19,6 @@ axum = { version = "0.8", optional = true }
 # on aligne reqwest sur la même version que le transport HTTP de rmcp.
 reqwest = { version = "0.13", default-features = false, optional = true }
 rmcp = { version = "3.11", default-features = false, features = ["client"] }
-serde = { version = "1", features = ["derive"], optional = true }
 serde_json = "1"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "sync", "time"], optional = true }
 uuid = { version = "1", features = ["v4"], optional = true }
@@ -41,7 +33,7 @@ tower = { version = "0.5", features = ["util"] }
 # L'exemple reprend les extraits du README : il est compilé par `cargo test`, jamais lancé.
 [[example]]
 name = "readme"
-required-features = ["web", "server"]
+required-features = ["server"]
 
 # Le chemin complet : serveur MCP, client, `Toolbox`, avec un outil factice.
 [[test]]

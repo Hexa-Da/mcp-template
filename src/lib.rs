@@ -5,9 +5,9 @@
 //! consommateur peut appeler. Le crate ne connaît jamais l'API de l'application : c'est
 //! l'application qui implémente les outils.
 //!
-//! Par-dessus, `web` et `ui` offrent une page de chat facultative pour utiliser ces outils, pour
-//! un seul utilisateur local ; le modèle derrière la page est le choix de l'application. Chacun
-//! est une feature Cargo.
+//! Aucun agent ni interface de chat n'est fourni : un client MCP externe (IDE, autre agent)
+//! ou le client de ce crate suffit. Chacun des modules `mcp` et `mcp_server` est une feature
+//! Cargo.
 
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -24,10 +24,6 @@ use rmcp::{
 pub mod mcp;
 #[cfg(feature = "server")]
 pub mod mcp_server;
-#[cfg(feature = "ui")]
-pub mod ui;
-#[cfg(feature = "web")]
-pub mod web;
 
 /// Ce que reçoit le modèle d'un outil : le texte métier seul, plus le drapeau d'erreur de
 /// l'application.

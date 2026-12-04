@@ -16,12 +16,12 @@ L’API EdiThor est appelée **au nom de la personne connectée** (JWT), pas ave
 
 ## Ce qui vient du template / ce qui a divergé
 
-| Hérité de `mcp-template` | Spécifique `agent-edithor` |
+| Hérité de `mcp-template` (noyau MCP) | Spécifique `agent-edithor` |
 | --- | --- |
 | Serveur MCP loopback + bearer | Outils métier EdiThor (`lister_univers`, FAQ, export, comparaison…) |
 | Client MCP HTTP streamable (`rmcp`) | Adaptateur **Copilot SDK** (agent réel) |
-| UI web embarquée (`include_str!`, `markdown-it`) | Session cookie, multi-environnements, iframe EdiThor |
-| Axum / Tokio / HTML-CSS-JS sans framework | Client HTTPS EdiThor, packaging Maven DIOD, tests Python bout-en-bout |
+| *(chat web retiré du template ; historique de départ)* | UI chat, session cookie, multi-environnements, iframe EdiThor |
+| Axum / Tokio | Client HTTPS EdiThor, packaging Maven DIOD, tests Python bout-en-bout |
 
 Volumétrie indicative : le template reste un socle générique (~800 lignes Rust) ; `agent-edithor` dépasse largement ce socle (métier + Copilot + session).
 

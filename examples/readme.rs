@@ -2,16 +2,7 @@
 //! lancé : il garde seulement le README honnête quand l'API publique change. Quand un extrait
 //! du README change, il change ici aussi, à l'identique.
 
-// `MonAgent` n'est qu'un schéma : il est compilé, mais jamais construit.
-#![allow(dead_code)]
-
-use std::sync::Arc;
-
-use mcp_template::{
-    Toolbox,
-    mcp::McpConnection,
-    web::{self, Responder},
-};
+use mcp_template::{Toolbox, mcp::McpConnection};
 use rmcp::{
     ServerHandler,
     handler::server::{router::tool::ToolRouter, wrapper::Parameters},
@@ -63,53 +54,6 @@ impl MesOutils {
 #[tool_handler(router = self.tool_router)]
 impl ServerHandler for MesOutils {}
 
-// --- Interface web : un Responder provisoire ---
-
-struct Echo; // à remplacer par l'agent
-
-impl Responder for Echo {
-    async fn reply(&self, prompt: &str) -> anyhow::Result<String> {
-        Ok(format!("Vous avez dit : {prompt}"))
-    }
-}
-
-// --- Brancher un agent : le modèle (`appeler_le_modele` et `Reponse`) est propre à chaque fournisseur ---
-
-enum Reponse {
-    Texte(String),
-    AppelOutil { nom: String, arguments: rmcp::model::JsonObject },
-}
-
-async fn appeler_le_modele(
-    _historique: &[serde_json::Value],
-    _definitions: &[&rmcp::model::Tool],
-) -> anyhow::Result<Reponse> {
-    Ok(Reponse::Texte("à écrire pour votre modèle".into()))
-}
-
-struct MonAgent {
-    _connection: McpConnection, // garde la connexion ouverte
-    tools: Toolbox,
-    historique: tokio::sync::Mutex<Vec<serde_json::Value>>, // la conversation
-}
-
-impl Responder for MonAgent {
-    async fn reply(&self, prompt: &str) -> anyhow::Result<String> {
-        let mut historique = self.historique.lock().await;
-        historique.push(serde_json::json!({"role": "user", "content": prompt}));
-        let definitions: Vec<_> = self.tools.tools().collect();
-        loop {
-            match appeler_le_modele(&historique, &definitions).await? {
-                Reponse::Texte(texte) => return Ok(texte),
-                Reponse::AppelOutil { nom, arguments } => {
-                    let resultat = self.tools.call_text(&nom, arguments).await?;
-                    historique.push(serde_json::json!({"role": "tool", "content": resultat.text}));
-                }
-            }
-        }
-    }
-}
-
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     // --- 2. Servir ---
@@ -131,9 +75,5 @@ async fn main() -> anyhow::Result<()> {
     println!("{}", reponse.text);
 
     connection.close().await?;
-
-    // --- Ajouter l'interface web ---
-    let router = web::confine(web::assets().merge(web::chat_router(Arc::new(Echo))), 8765);
-    web::serve(router, 8765).await?; // puis http://127.0.0.1:8765/
     Ok(())
 }
