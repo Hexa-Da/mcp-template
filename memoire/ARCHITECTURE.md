@@ -8,6 +8,8 @@ Le crate `mcp-template` ne contient aucune connaissance d'une API métier. Tout 
 | ------------------- | -------------------------------------- |
 | Toolbox, client et serveur MCP (un jeton) | Outils MCP (`rmcp`) et clé de l'API ; clients agents hors socle |
 
+Le chat web (`ui`/`web`/`Responder`) a été retiré du template : le socle enseigne le serveur MCP réutilisable, pas un mini produit agent. (← [session](session/2026-12-04_2058_noyau-mcp-serveur.md))
+
 ## Quand le serveur MCP se justifie (fork / produit)
 
 Indépendance LLM + contrôle des outils = une **frontière d’outils** (`Toolbox` / trait `list_tools`+`call_tool`), pas automatiquement un bus HTTP MCP. (← [session](session/2026-12-02_2344_agent-edithor-mcp-pertinence.md))

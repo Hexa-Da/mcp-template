@@ -5,7 +5,7 @@
 - Usage prévu : **fork du dépôt** pour y ajouter des outils MCP. Pas de mode « dépendance git » documenté ni à réintroduire sans demande explicite. (← [session](session/2026-11-30_1820_readme-cargo-ui.md))
 - Rester générique : aucune logique, nom de ressource ou API d'une application cible dans `src/`. Tout besoin applicatif passe par les outils MCP ; en créer un point d'extension seulement si aucun ne convient.
 - Peu d'hypothèses : ne pas réintroduire de notion d'appelant, de session, de login, d'interface chat ou de fournisseur de modèle dans le socle sans demande explicite. Une limite se documente dans le README plutôt que de se corriger par un nouveau concept.
-- MCP d'abord : le cœur (`Toolbox`, `mcp`, `server`) ne dépend d'aucun modèle. Les clients (IDE, agents) sont hors socle.
+- MCP d'abord : le cœur (`Toolbox`, `mcp`, `server`) ne dépend d'aucun modèle. Les clients (IDE, agents) sont hors socle. Pas d'UI chat ni de `Responder` dans le socle (retirés pour recentrer le template). (← [session](session/2026-12-04_2058_noyau-mcp-serveur.md))
 - API publique petite et documentée (fork d'abord, presque comme une lib) : tout élément `pub` a une doc ; ce qui sert seulement au crate est `pub(crate)`. Pas de promesse de stabilité.
 - Une brique = une feature Cargo, sans dépendance cachée vers une autre brique. Ajouter une dépendance ou une feature se justifie par un besoin de fork, pas par commodité. `default = []`.
 - Préférer la suppression à l'ajout : un fork doit pouvoir retirer une brique sans casser les autres.
