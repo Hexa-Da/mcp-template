@@ -2,15 +2,19 @@
 
 `agent-edithor` (`~/Documents/agent-edithor`) est le **premier produit** issu de `mcp-template`. Ce n’est plus un fork maintenu en sync : le squelette MCP + UI a servi de départ, puis le dépôt est devenu un binaire métier autonome (plus de dépendance Cargo vers ce crate).
 
-Pin EdiThor actuel : `agent-edithor/VERSION` → **0.2.7** (branche d’intégration `feature/assistant-chat-embarque`).
+Produit **0.2.17** (`Cargo.toml`) : parité VALID liste EdiThor (rename in place / fork seulement si contenu modifié), en plus de `modifier_date_debut_edito_faq`. Pin hôte EdiThor `agent-edithor/VERSION` = **0.2.17** sur `feature/assistant-chat-embarque` (absent de `develop` tant que la branche n’est pas fusionnée).
+
+**Statut (2026-12-09)** : proto **terminé** (périmètre v0 FAQ + chat embarqué + MCP loopback). Merge / rebase EdiThor hors ressort de l’auteur du proto. Runtime Copilot conservé (`bundled-cli` inclus) : s’en séparer ne retire pas la dépendance LLM, elle reviendrait sous une autre forme.
 
 ## Rôle
 
 Chat local en français pour les utilisateurs d’**EdiThor** (dépôt voisin `~/Documents/edithor`) :
 
-- consulter les univers, télécharger un export JSON ;
-- préparer puis enregistrer un brouillon FAQ (y compris reprise d’un `edito_id`), valider un brouillon, diffuser un univers vers Katalog — sans formulaire ;
+- consulter les univers, inventaire FAQ (`chercher_fiche_faq`, multi-univers dès le 1ᵉʳ tour), lire le contenu Q/R (`lire_edito_faq`), télécharger un export JSON (demande explicite seulement) ;
+- préparer puis enregistrer un brouillon FAQ (reprise `DRAFT` ; `VALID` : `name` seul → rename in place, `title`/`faqs` → fork, sans delta → refus), valider, supprimer (`supprimer_edito_faq` : DELETE puis publish Katalog si `VALID`), replanifier la date d’un `VALID` (`modifier_date_debut_edito_faq` : `changeStartDate` puis publish, comme le calendrier front), diffuser un univers vers Katalog — sans formulaire ;
 - comparer l’état d’une offre entre deux environnements (lecture seule).
+
+Parité masque FAQ EdiThor (contenu + barre d’actions) : atteinte côté outils ; mise en ligne datée depuis un `DRAFT` = `valider_edito_faq` puis `modifier_date_debut_edito_faq` (le front écrit `startDate` avant validate).
 
 L’API EdiThor est appelée **au nom de la personne connectée** (JWT), pas avec une clé de service générique.
 
@@ -111,24 +115,28 @@ Dans `agent-edithor` (mode d’emploi : son README, section « Brancher un clien
 
 1. Port MCP fixe (`ASSISTANT_MCP_PORT`, défaut **8766**) — distinct du web `:8765` proxifié par EdiThor.
 2. Handshake `POST /session` sur le listener MCP (`environment` + JWT dans le corps → `bearer`, sans cookie) ; le `/mcp` reste protégé par Bearer (un tool `connecter` ne peut pas précéder l’auth).
-3. Écritures FAQ / univers dans la whitelist Copilot (formulaire IHM retiré le 2026-12-04) : `enregistrer_brouillon_faq` (brouillon, avec `edito_id` pour reprendre un `DRAFT` ou forker un `VALID`), `valider_edito_faq` (`DRAFT` → `VALID`), `publier_univers` (diffusion Katalog de **tout** l’univers — pas de route unitaire FAQ).
+3. Catalogue partagé chat / MCP (**11 outils**) : `lister_univers`, `chercher_fiche_faq`, `lire_edito_faq`, `telecharger_export`, `preparer_brouillon_faq`, `enregistrer_brouillon_faq` (avec `edito_id` : `DRAFT` repris ; `VALID` = `name` seul → `PUT ?action=rename` in place, `title`/`faqs` → fork avec reprise du document + bump `startDate` si passée ; sans delta → refus), `valider_edito_faq`, `supprimer_edito_faq`, `modifier_date_debut_edito_faq` (`VALID` : `changeStartDate` puis publish Katalog ; distinct du bump au fork), `publier_univers` (Katalog de **tout** l’univers VALID — pas de route unitaire FAQ), `comparer_etat_offre`.
+4. Parité session MCP (depuis 0.2.x, 2026-12-07) : `POST /comparison-access` et `GET /download` sur le **même** listener MCP, auth Bearer — comme le chat via cookie ; `telecharger_export` renvoie la consigne `curl -OJ …/download`.
 
 Limites du proto :
 
 - Utiliser le binaire en **standalone** : EdiThor arrête son sidecar après 10 min sans trafic chat, et les sessions MCP (en mémoire) ne survivent pas à un redémarrage.
-- Pour une session ouverte par `/session`, `comparer_etat_offre` répond « accès requis » et le fichier de `telecharger_export` n’est pas récupérable : accès de comparaison et téléchargement ne passent que par le chat.
-- Pin DIOD / EdiThor : **0.2.7** (validation FAQ, diffusion d’univers, `edito_id`).
+- Inventaire FAQ = `chercher_fiche_faq` (jamais `telecharger_export`) ; export seulement sur demande explicite.
+- Brouillon vierge refusé si la fiche a déjà un édito (équivalent `disableAdd` front).
+- Produit **0.2.17** ; pin hôte EdiThor **0.2.17** sur `feature/assistant-chat-embarque`.
 
 | Décision | Choix |
 | --- | --- |
-| Motif | Vision MCP-first ; iframe = familiarisation (PoC transitoire) |
-| État cible long terme | MCP plutôt **côté plateforme EdiThor** ; Rust sidecar = pont / proto |
+| Statut proto | **Clos** (2026-12-09) ; suite éventuelle = plateforme / merge EdiThor, pas ce dépôt template |
+| Motif | Vision MCP-first ; iframe = familiarisation (PoC, désormais terminé) |
+| État cible long terme | MCP plutôt **côté plateforme EdiThor** ; Rust sidecar = pont réalisé |
 | Véhicule proto | **Monolithe** (1 process, chat + MCP) — **pas** de split 2 binaires |
 | Auth | JWT **utilisateur** ; `POST /session` → bearer MCP |
 | Réseau | **Loopback** seulement ; port fixe `ASSISTANT_MCP_PORT` |
-| Clients | **Un** serveur MCP, deux clients (Copilot chat + Cursor) |
-| Écriture | `preparer` / `enregistrer` / `valider_edito_faq` / `publier_univers` (chat = Cursor) ; formulaire IHM **retiré** (2026-12-04) |
-| Hors scope | Split 2 binaires, MCP Kotlin, bind hors loopback, compte de service, proxy MCP via `/assistant-app` |
+| Clients | **Un** serveur MCP, deux clients (Copilot chat + Cursor) ; même catalogue + `/download` / `/comparison-access` |
+| Runtime LLM | Copilot conservé (y compris CLI embarqué) |
+| Lecture / écriture | 11 outils partagés (dont `modifier_date_debut_edito_faq`) ; formulaire IHM **retiré** (2026-12-04) |
+| Hors scope | Split 2 binaires, MCP Kotlin, bind hors loopback, compte de service, proxy MCP via `/assistant-app` ; merge EdiThor |
 
 Si un jour on sépare process tools / chat : workspace Cargo à deux binaires suffit souvent ; le coût réel est JWT/session cross-process + orchestration hôte/DIOD, pas la réécriture des tools.
 
