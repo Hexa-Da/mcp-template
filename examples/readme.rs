@@ -27,21 +27,15 @@ impl MesOutils {
 }
 
 #[derive(Deserialize, JsonSchema)]
-struct Reference {
-    /// Référence du ticket, par exemple `T-7`.
-    reference: String,
-}
+struct Reference { reference: String }
 
 #[tool_router]
 impl MesOutils {
     #[tool(description = "Lit le statut d'un ticket à partir de sa référence")]
-    async fn ticket_status(
-        &self,
-        Parameters(query): Parameters<Reference>,
-    ) -> Result<String, String> {
-        // Un paramètre venu d'un modèle est une entrée non fiable : on le valide avant l'API.
+    async fn ticket_status(&self, Parameters(query): Parameters<Reference>
+) -> Result<String, String> {
         if !query.reference.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') {
-            return Err("référence invalide".into());
+            return Err("référence invalide".to_string());
         }
         self.http
             .get(format!("https://api.exemple.test/tickets/{}/status", query.reference))
@@ -62,7 +56,7 @@ async fn main() -> anyhow::Result<()> {
     let (listener, url) = mcp_template::mcp_server::bind().await?;
     tokio::spawn(mcp_template::mcp_server::serve(
         listener,
-        move || outils.clone(),
+        move || outils.clone(), // clone a chaque session
         jeton.clone(),
     ));
 
@@ -70,7 +64,7 @@ async fn main() -> anyhow::Result<()> {
     let mut connection = McpConnection::connect(&url, &jeton).await?;
     let tools = Toolbox::discover(connection.peer().clone(), &["ticket_status"]).await?;
 
-    let args = [("reference".into(), serde_json::json!("T-7"))].into_iter().collect();
+    let args = [("reference".to_string(), serde_json::json!("T-7"))].into_iter().collect();
     let reponse = tools.call_text("ticket_status", args).await?;   // texte seul, prêt pour un modèle
     println!("{}", reponse.text);
 
