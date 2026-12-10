@@ -2,7 +2,7 @@
 
 ## But du projet
 
-Template Rust **MCP d'abord**, à **forker** (presque comme une lib : API publique petite et documentée, sans promesse de stabilité) pour un **serveur MCP** devant l'API de n'importe quelle application — localement ou exposé. Le projet vise le minimum d'hypothèses : un fork ajoute ses outils, pas des concepts. Aucun agent ni chat n'est fourni. (← [session](session/2026-12-04_2058_noyau-mcp-serveur.md))
+Template Rust **MCP d'abord**, à **forker** (presque comme une lib : API publique petite et documentée, sans promesse de stabilité) pour un **serveur MCP** devant l'API de n'importe quelle application — localement ou exposé. Le projet vise le minimum d'hypothèses : un fork ajoute ses outils, pas des concepts. Aucun agent ni chat n'est fourni. (← [session](session/2026-12-10_1540_serveur-mcp-exposable.md), [noyau](session/2026-12-04_2058_noyau-mcp-serveur.md))
 
 - **cœur MCP** : `Toolbox` (sélection d'outils), client `mcp` (tests loopback), serveur `mcp_server` en mode réseau natif (`serve` + `TcpListener`, local ou exposé) derrière un seul jeton bearer ; `bind` = raccourci loopback ;
 - **clients** : IDE, autre agent, ou le client de test du crate ; le socle n'impose aucun modèle.

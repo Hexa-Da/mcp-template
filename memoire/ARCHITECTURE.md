@@ -44,7 +44,7 @@ Hors de `src/` : `tests/mcp_bout_en_bout.rs` (feature `server`) fait passer un a
 
 ## Invariants de sécurité (ne pas régresser en fork)
 
-- `mcp_server::bind` et `McpConnection` restent **loopback** (défaut sûr / client de test). L'exposition = `TcpListener` applicatif + `serve`/`router` ; TLS, reverse proxy et filtrage IP hors socle.
+- `mcp_server::bind` et `McpConnection` restent **loopback** (défaut sûr / client de test). L'exposition = `TcpListener` applicatif + `serve`/`router` ; TLS, reverse proxy et filtrage IP hors socle. (← [session](session/2026-12-10_1540_serveur-mcp-exposable.md))
 - Le serveur MCP n'accepte que le jeton qu'on lui donne (serrure partagée, pas d'identité par appelant) ; sans jeton valide, aucun outil ne s'exécute.
 - L'outil appelé doit être dans la sélection ; seul le texte des résultats MCP va au modèle.
 - Le socle ne valide pas les paramètres des outils et ne restreint pas ce que la clé de l'API permet : c'est l'outil qui le fait (cf. README, section outils).
