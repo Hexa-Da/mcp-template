@@ -8,9 +8,9 @@ publish = false
 [features]
 default = []
 
-# Connexion cliente MCP sur loopback (HTTP, bearer).
+# Client MCP loopback + bearer : tests / essai local (pas le client prod distant).
 mcp = ["dep:reqwest", "rmcp/transport-streamable-http-client-reqwest"]
-# Squelette de serveur MCP sur loopback, avec authentification par bearer.
+# Serveur MCP exposable (`serve` + TcpListener) derrière un jeton ; inclut `mcp` pour tester en local.
 server = ["dep:axum", "dep:tokio", "dep:uuid", "mcp", "rmcp/server", "rmcp/transport-streamable-http-server"]
 
 [dependencies]

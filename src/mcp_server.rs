@@ -1,9 +1,10 @@
-//! Un serveur MCP sur un port loopback, qui ne répond qu'aux requêtes portant son jeton bearer.
+//! Un serveur MCP derrière un jeton bearer, prêt à rester en loopback ou à être exposé.
 //!
-//! L'application apporte ses outils (n'importe quel handler `rmcp`) et l'unique jeton que ses
-//! clients doivent présenter. L'identité sous laquelle les outils agissent auprès de l'API de
-//! l'application (une clé de service, par exemple) est l'affaire des outils : ce serveur ne
-//! connaît pas l'API.
+//! [`bind`] réserve un port **loopback** (défaut sûr pour le dev et les tests). [`serve`] et
+//! [`router`] acceptent n'importe quel `TcpListener` : l'exposition réseau, le TLS et le
+//! filtrage IP sont à la charge de l'application (reverse proxy, etc.). L'application apporte
+//! ses outils (`rmcp`) et l'unique jeton que les clients doivent présenter. La clé vers l'API
+//! métier reste dans les outils : ce serveur ne connaît pas l'API.
 
 use std::{io, net::Ipv4Addr, sync::Arc};
 
@@ -24,15 +25,20 @@ use rmcp::{
 use tokio::net::TcpListener;
 use uuid::Uuid;
 
-const MCP_PATH: &str = "/mcp";
+/// Chemin de l'endpoint MCP sur le routeur (`/mcp`). Utile pour construire une URL publique
+/// devant un reverse proxy.
+pub const MCP_PATH: &str = "/mcp";
 
 /// Un jeton aléatoire à donner à [`serve`] et à chaque client du serveur. À refaire à chaque
-/// démarrage : rien n'exige qu'il survive au processus.
+/// démarrage : rien n'exige qu'il survive au processus. Un seul secret partagé : serrure
+/// d'accès, pas une identité par utilisateur.
 pub fn new_token() -> String {
     Uuid::new_v4().to_string()
 }
 
-/// Un port loopback libre, et l'URL de l'endpoint MCP qui y écoutera.
+/// Un port **loopback** libre, et l'URL HTTP locale de l'endpoint MCP (`…/mcp`).
+///
+/// Pour écouter hors de la machine, créez votre `TcpListener` et passez-le à [`serve`].
 pub async fn bind() -> io::Result<(TcpListener, String)> {
     let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await?;
     let url = format!("http://{}{MCP_PATH}", listener.local_addr()?);

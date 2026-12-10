@@ -51,9 +51,12 @@ impl ServerHandler for MesOutils {}
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     // --- 2. Servir ---
+    use tokio::net::TcpListener;
+
     let outils = MesOutils::new(std::env::var("API_KEY")?);
     let jeton = mcp_template::mcp_server::new_token();
-    let (listener, url) = mcp_template::mcp_server::bind().await?;
+    let listener = TcpListener::bind(("127.0.0.1", 0)).await?; // essai local
+    let url = format!("http://{}{}", listener.local_addr()?, mcp_template::mcp_server::MCP_PATH);
     // || + .clone() ; à chaque appel API rmcp : fabrique Fn() -> Handler
     // move ; la closure doit posséder outils, pas l’emprunter dans main
     tokio::spawn(mcp_template::mcp_server::serve(

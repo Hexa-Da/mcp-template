@@ -31,8 +31,8 @@ Chaque module est derrière une feature Cargo (voir `Cargo.toml` et `src/lib.rs`
 | Module          | Feature  | Rôle |
 | --------------- | -------- | ---- |
 | `lib.rs`        | (base)   | `Toolbox` (découverte/sélection d'outils MCP, `call`, `call_text`, `names`, `tools`), `TextReply` (texte seul vers le modèle) |
-| `mcp.rs`        | `mcp`    | Client MCP vers une URL loopback avec bearer ; la validation d'adresse (`loopback_url`) est interne au crate |
-| `mcp_server.rs` | `server` | Serveur MCP ; `bind` impose le loopback ; un seul jeton (`new_token`, comparaison à temps constant) ; jeton vide = personne n'entre |
+| `mcp.rs`        | `mcp`    | Client MCP de **test** vers une URL loopback avec bearer ; la validation d'adresse (`loopback_url`) est interne au crate |
+| `mcp_server.rs` | `server` | Serveur MCP réseau natif ; `serve`/`router` + tout `TcpListener` ; `MCP_PATH` ; `bind` = raccourci loopback ; un seul jeton (`new_token`, temps constant) ; jeton vide = personne n'entre |
 
 Hors de `src/` : `tests/mcp_bout_en_bout.rs` (feature `server`) fait passer un appel par le vrai serveur, le vrai client et la `Toolbox` ; `examples/readme.rs` (feature `server`) reprend les extraits du README, compilé par `cargo test`, jamais lancé. Leurs dépendances (`reqwest`, `schemars`, `rmcp` avec macros) sont des dev-dependencies.
 
@@ -44,7 +44,7 @@ Hors de `src/` : `tests/mcp_bout_en_bout.rs` (feature `server`) fait passer un a
 
 ## Invariants de sécurité (ne pas régresser en fork)
 
-- `mcp_server::bind` et `McpConnection` n'utilisent que le loopback (le serveur MCP est le nôtre). `mcp_server::serve` accepte n'importe quel listener : l'exposition réseau est alors à la charge de l'application.
-- Le serveur MCP n'accepte que le jeton qu'on lui donne ; sans jeton valide, aucun outil ne s'exécute.
+- `mcp_server::bind` et `McpConnection` restent **loopback** (défaut sûr / client de test). L'exposition = `TcpListener` applicatif + `serve`/`router` ; TLS, reverse proxy et filtrage IP hors socle.
+- Le serveur MCP n'accepte que le jeton qu'on lui donne (serrure partagée, pas d'identité par appelant) ; sans jeton valide, aucun outil ne s'exécute.
 - L'outil appelé doit être dans la sélection ; seul le texte des résultats MCP va au modèle.
 - Le socle ne valide pas les paramètres des outils et ne restreint pas ce que la clé de l'API permet : c'est l'outil qui le fait (cf. README, section outils).

@@ -1,13 +1,14 @@
-//! Un template MCP à placer devant l'API de n'importe quelle application.
+//! Un template de **serveur MCP** devant l'API de n'importe quelle application.
 //!
-//! Le cœur est MCP : `mcp_server` sert les outils de l'application à qui détient son jeton
-//! bearer, `mcp` se connecte à un tel serveur, et [`Toolbox`] sélectionne les outils qu'un
-//! consommateur peut appeler. Le crate ne connaît jamais l'API de l'application : c'est
-//! l'application qui implémente les outils.
+//! Le cœur est MCP : `mcp_server` sert les outils derrière un jeton bearer (`bind` en loopback,
+//! ou `serve` sur le listener de l'application pour exposer le service), `mcp` est un client
+//! de test loopback, et [`Toolbox`] sélectionne les outils qu'un consommateur peut appeler.
+//! Le crate ne connaît jamais l'API de l'application : c'est l'application qui implémente les
+//! outils.
 //!
 //! Aucun agent ni interface de chat n'est fourni : un client MCP externe (IDE, autre agent)
-//! ou le client de ce crate suffit. Chacun des modules `mcp` et `mcp_server` est une feature
-//! Cargo.
+//! ou le client de test de ce crate suffit. Chacun des modules `mcp` et `mcp_server` est une
+//! feature Cargo.
 
 use std::{
     collections::{BTreeMap, BTreeSet},

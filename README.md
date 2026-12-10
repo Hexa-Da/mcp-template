@@ -1,6 +1,9 @@
 # mcp-template
 
-Un template Rust pour mettre un **serveur MCP**  devant l’API de n’importe quelle application. Le socle est indépendant de l’API.
+Un template Rust pour mettre  un **serveur MCP** devant une API : 
+    - Écoute = le `TcpListener` que vous passez à `serve`. 
+    - Les agents se branchent eux-mêmes
+    - `McpConnection` ne sert qu’aux tests en loopback.
 
 ## Utiliser le socle avec une API REST
 
@@ -64,12 +67,16 @@ impl ServerHandler for MesOutils {}
 
 ### 2. Servir
 
-`mcp_server::bind` réserve un port libre sur le loopback et donne l’URL de l’endpoint MCP. `serve` tourne en tâche de fond, et ne répond qu’aux requêtes qui portent le jeton : les autres reçoivent `401` et aucun outil ne s’exécute.
+`serve` écoute sur le `TcpListener` que vous lui donnez et n’accepte que le bearer : sans jeton valide → `401`. 
+TLS, reverse proxy et filtrage IP restent hors socle. Un seul bearer = serrure d’accès.
 
 ```rust
+use tokio::net::TcpListener;
+
 let outils = MesOutils::new(std::env::var("API_KEY")?);
 let jeton = mcp_template::mcp_server::new_token();
-let (listener, url) = mcp_template::mcp_server::bind().await?;
+let listener = TcpListener::bind(("127.0.0.1", 0)).await?; // essai local
+let url = format!("http://{}{}", listener.local_addr()?, mcp_template::mcp_server::MCP_PATH);
 // || + .clone() ; à chaque appel API rmcp : fabrique Fn() -> Handler
 // move ; la closure doit posséder outils, pas l’emprunter dans main
 tokio::spawn(mcp_template::mcp_server::serve(
@@ -81,7 +88,7 @@ tokio::spawn(mcp_template::mcp_server::serve(
 
 ### 3. Appeler l’outil
 
-`Toolbox::discover(peer, &["nom_outil"])` ne garde que les outils choisis : même si le serveur en propose d’autres, ils ne peuvent plus être appelés via la boîte à outils. Un outil demandé mais absent fait échouer la découverte. `mcp::McpConnection` ouvre la connexion HTTP sur loopback avec le jeton.
+`Toolbox::discover(peer, &["nom_outil"])` ne garde que les outils choisis : même si le serveur en propose d’autres, ils ne peuvent plus être appelés via la boîte à outils. Un outil demandé mais absent fait échouer la découverte. `mcp::McpConnection` (loopback uniquement) ouvre la connexion de test avec le jeton ; un client distant utilise la même URL publique + bearer.
 
 ```rust
 use mcp_template::{Toolbox, mcp::McpConnection};
@@ -96,8 +103,6 @@ println!("{}", reponse.text);
 connection.close().await?;
 ```
 
-Le client de ce crate sert surtout aux tests. Un autre client MCP (Cursor, etc.) se branche sur la même URL avec le bearer.
-
 ## Les briques
 
 Chaque brique est une feature Cargo : une application ne compile que ce qu’elle utilise. Aucune ne connaît l’API de l’application.
@@ -105,8 +110,8 @@ Chaque brique est une feature Cargo : une application ne compile que ce qu’ell
 | Feature  | Module          | Contenu                                                                        |
 | -------- | --------------- | ------------------------------------------------------------------------------ |
 | (base)   | `lib.rs`        | `Toolbox` : sélection des outils MCP + `call_text` (texte seul vers le modèle) |
-| `mcp`    | `mcp.rs`        | `mcp::McpConnection` : client MCP vers une URL de loopback + bearer            |
-| `server` | `mcp_server.rs` | serveur MCP, accessible via jeton                                              |
+| `mcp`    | `mcp.rs`        | `mcp::McpConnection` : client MCP loopback + bearer (tests)                    |
+| `server` | `mcp_server.rs` | `serve` / `router` sur tout `TcpListener` + jeton                              |
 
 ## Vérifier
 

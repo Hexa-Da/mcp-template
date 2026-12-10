@@ -1,7 +1,8 @@
-//! Une connexion cliente à un serveur MCP de la même machine, authentifiée par un jeton bearer.
+//! Une connexion cliente de **test** à un serveur MCP local, authentifiée par un jeton bearer.
 //!
-//! Le serveur MCP est supposé créé et hébergé par l'application elle-même : la connexion se
-//! limite donc au loopback, en HTTP simple.
+//! Limité au **loopback** en HTTP simple : ce n'est pas un client pour un serveur exposé sur
+//! Internet. Un IDE ou un autre agent se branche alors directement sur l'URL publique avec le
+//! bearer.
 
 use std::net::IpAddr;
 

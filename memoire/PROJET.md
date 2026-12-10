@@ -2,12 +2,12 @@
 
 ## But du projet
 
-Template Rust **MCP d'abord**, à **forker** (presque comme une lib : API publique petite et documentée, sans promesse de stabilité) pour mettre un **serveur MCP** devant l'API de n'importe quelle application. Le projet vise le minimum d'hypothèses : un fork ajoute ses outils, pas des concepts. Aucun agent ni chat n'est fourni. (← [session](session/2026-12-04_2058_noyau-mcp-serveur.md))
+Template Rust **MCP d'abord**, à **forker** (presque comme une lib : API publique petite et documentée, sans promesse de stabilité) pour un **serveur MCP** devant l'API de n'importe quelle application — localement ou exposé. Le projet vise le minimum d'hypothèses : un fork ajoute ses outils, pas des concepts. Aucun agent ni chat n'est fourni. (← [session](session/2026-12-04_2058_noyau-mcp-serveur.md))
 
-- **cœur MCP** : `Toolbox` (sélection d'outils), client `mcp` (tests / boucle same-process), serveur `mcp_server` en loopback derrière un seul jeton bearer ;
-- **clients** : IDE, autre agent, ou le client du crate ; le socle n'impose aucun modèle.
+- **cœur MCP** : `Toolbox` (sélection d'outils), client `mcp` (tests loopback), serveur `mcp_server` en mode réseau natif (`serve` + `TcpListener`, local ou exposé) derrière un seul jeton bearer ; `bind` = raccourci loopback ;
+- **clients** : IDE, autre agent, ou le client de test du crate ; le socle n'impose aucun modèle.
 
-L'application fournit ses outils (qui appellent son API avec la clé qu'elle détient). Le socle ne connaît jamais l'API de l'application. Le serveur MCP est créé et hébergé par l'application elle-même : le client de test reste donc en loopback, en HTTP simple.
+L'application fournit ses outils (qui appellent son API avec la clé qu'elle détient). Le socle ne connaît jamais l'API de l'application. Le serveur est hébergé par l'application ; TLS / reverse proxy hors socle si exposition Internet.
 
 ## Stack technique
 
