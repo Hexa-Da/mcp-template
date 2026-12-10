@@ -1,6 +1,6 @@
 # mcp-template
 
-Un template Rust pour mettre un **serveur MCP** (et un client de test) devant l’API de n’importe quelle application. Le socle est indépendant de l’API cible : le fork doit implémenter ses outils (des handlers `rmcp`).
+Un template Rust pour mettre un **serveur MCP**  devant l’API de n’importe quelle application. Le socle est indépendant de l’API.
 
 ## Utiliser le socle avec une API REST
 
@@ -8,10 +8,10 @@ Exemple suivi ici : une API REST expose `GET https://api.exemple.test/tickets/{r
 
 On veut exposer cette lecture comme outil MCP : le modèle ne voit que le nom, la description et le schéma de l’outil, pas l’URL ni la clé API. Seuls les outils déclarés existent ; l’outil valide les paramètres et appelle l’API avec vos credentials.
 
-Deux identités sont en jeu, et le socle n’en gère qu’une :
+Deux secrets distincts, le socle ne gère que le premier :
 
-- le jeton MCP : ce que présente un client pour parler au serveur MCP. Le socle le fabrique (`mcp_server::new_token`)
-- la clé de l’API : ce que le serveur MCP présente à l’API. Elle reste dans vos outils, que le socle ne voit pas.
+- le **jeton MCP** : serrure d’accès au serveur MCP (client → MCP). Le socle le fabrique (`mcp_server::new_token`).
+- la **clé de l’API** : credentials que vos outils envoient à l’API métier (MCP → API). Elle vit dans le handler (`cle_api`).
 
 ### 1. Déclarer les outils
 
@@ -70,9 +70,11 @@ impl ServerHandler for MesOutils {}
 let outils = MesOutils::new(std::env::var("API_KEY")?);
 let jeton = mcp_template::mcp_server::new_token();
 let (listener, url) = mcp_template::mcp_server::bind().await?;
+// || + .clone() ; à chaque appel API rmcp : fabrique Fn() -> Handler
+// move ; la closure doit posséder outils, pas l’emprunter dans main
 tokio::spawn(mcp_template::mcp_server::serve(
     listener,
-    move || outils.clone(), // clone a chaque session
+    move || { outils.clone() },
     jeton.clone(),
 ));
 ```
@@ -88,7 +90,7 @@ let mut connection = McpConnection::connect(&url, &jeton).await?;
 let tools = Toolbox::discover(connection.peer().clone(), &["ticket_status"]).await?;
 
 let args = [("reference".to_string(), serde_json::json!("T-7"))].into_iter().collect();
-let reponse = tools.call_text("ticket_status", args).await?;   // texte seul, prêt pour un modèle
+let reponse = tools.call_text("ticket_status", args).await?;
 println!("{}", reponse.text);
 
 connection.close().await?;

@@ -54,9 +54,11 @@ async fn main() -> anyhow::Result<()> {
     let outils = MesOutils::new(std::env::var("API_KEY")?);
     let jeton = mcp_template::mcp_server::new_token();
     let (listener, url) = mcp_template::mcp_server::bind().await?;
+    // || + .clone() ; à chaque appel API rmcp : fabrique Fn() -> Handler
+    // move ; la closure doit posséder outils, pas l’emprunter dans main
     tokio::spawn(mcp_template::mcp_server::serve(
         listener,
-        move || outils.clone(), // clone a chaque session
+        move || { outils.clone() },
         jeton.clone(),
     ));
 
@@ -65,7 +67,7 @@ async fn main() -> anyhow::Result<()> {
     let tools = Toolbox::discover(connection.peer().clone(), &["ticket_status"]).await?;
 
     let args = [("reference".to_string(), serde_json::json!("T-7"))].into_iter().collect();
-    let reponse = tools.call_text("ticket_status", args).await?;   // texte seul, prêt pour un modèle
+    let reponse = tools.call_text("ticket_status", args).await?;
     println!("{}", reponse.text);
 
     connection.close().await?;
